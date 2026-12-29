@@ -1,4 +1,5 @@
 import cocotb
+from cocotb.clock import Clock
 from cocotb.triggers import ReadOnly, Timer
 
 
@@ -10,7 +11,9 @@ async def test_ring_selector(dut):
     dut.ui_in.value = 0
     dut.uio_in.value = 0
 
-    # Allow the disabled rings to settle before starting them.
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+
+    # Allow the disabled rings to settle and synchronous reset clock edges.
     await Timer(200, unit="ns")
     dut.rst_n.value = 1
 

@@ -46,7 +46,7 @@ module tt_um_sandyman_trng (
   end
 
   assign uo_out[3:0] = out;
-  assign uo_out[7:4] = '0;
+  assign uo_out[7:5] = '0;
 
   logic selected_ring;
 
@@ -59,6 +59,20 @@ module tt_um_sandyman_trng (
       default: selected_ring = 1'b0;
     endcase
   end
+
+  (* ASYNC_REG = "true" *) logic sample_stage1, sample_stage2;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      sample_stage1 <= 1'b0;
+      sample_stage2 <= 1'b0;
+    end else begin
+      sample_stage1 <= selected_ring;
+      sample_stage2 <= sample_stage1;
+    end
+  end
+
+  assign uo_out[4] = sample_stage2;
 
 endmodule
 

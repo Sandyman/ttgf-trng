@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import cocotb
+from cocotb.clock import Clock
 from cocotb.triggers import Timer
 
 
@@ -13,9 +14,11 @@ async def test_ring_oscillators(dut):
     dut.ui_in.value = 0
     dut.uio_in.value = 0
 
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+
     dut._log.info("Waiting for disabled rings")
 
-    # Give the disabled rings time to settle.
+    # Give the disabled rings time to settle and synchronous reset clock edges.
     await Timer(200, unit="ns")
     assert int(dut.uo_out.value) & 0x0F == 0x0F, "Disabled rings did not settle"
 
