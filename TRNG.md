@@ -1,6 +1,11 @@
 # TRNG interface
 
-This is the planned interface. So far, `project.sv` only decodes `ui_in[2:0]` and `ui_in[7:5]` and enables the rings; none of the outputs are implemented yet.
+The current design selects and samples rings 0-3, outputs raw bytes on
+`uo[7:0]`, and toggles `uio[0]` for each byte. It implements the sample rates
+below. The table also includes planned features: view selection, the extra
+`uio` outputs and sources 4-5 are not implemented. Sources 4-7 currently
+select zero. Reset after changing settings to discard any partially collected
+byte.
 
 ## Pinout
 
@@ -43,12 +48,12 @@ This is the planned interface. So far, `project.sv` only decodes `ui_in[2:0]` an
 
 ## Sample rate
 
-| `RATE_SEL` | Sample every (proposed) |
+| `RATE_SEL` | Sample every |
 | ---------- | ----------------------- |
 | 0          | 16 clocks               |
 | 1          | 256 clocks              |
 | 2          | 4,096 clocks            |
 | 3          | 65,536 clocks           |
 
-The rate values are suggestions, and the bit layout of the health status byte is still undecided.
+The bit layout of the planned health status byte is still undecided.
 

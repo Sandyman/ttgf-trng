@@ -16,10 +16,10 @@ To run the RTL simulation:
 make -B
 ```
 
-The RTL run includes the ring selector test in `test_selector.py`. It checks an
-internal signal, so it is not run against the synthesized gate-level netlist.
-The tests in `test_sampler.py` check the sampler and VALID output against both
-RTL and gate-level designs using the output pins.
+The RTL run checks the ring oscillators, selector and sampler using internal
+signals. These checks do not run against the synthesized gate-level netlist.
+The tests in `test_sampler.py` check the byte and VALID output pins against both
+RTL and gate-level designs, including with the rings enabled.
 
 To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
 

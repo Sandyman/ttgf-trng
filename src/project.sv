@@ -46,9 +46,6 @@ module tt_um_sandyman_trng (
       );
   end
 
-  assign uo_out[3:0] = out;
-  assign uo_out[7:5] = '0;
-
   logic selected_ring;
 
   always_comb begin
@@ -72,8 +69,6 @@ module tt_um_sandyman_trng (
       sample_stage2 <= sample_stage1;
     end
   end
-
-  assign uo_out[4] = sample_stage2;
 
   logic [15:0] counter;
 
@@ -132,6 +127,8 @@ module tt_um_sandyman_trng (
   end
 
   assign uio_out[0] = sample_valid;
+
+  assign uo_out = completed_sample;
 
 endmodule
 

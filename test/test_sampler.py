@@ -10,52 +10,6 @@ async def clock_cycle(dut):
 
 
 @cocotb.test()
-async def test_sampler(dut):
-    dut.clk.value = 0
-    dut.rst_n.value = 0
-    dut.ena.value = 1
-    dut.ui_in.value = 4
-    dut.uio_in.value = 0
-
-    # Disabled rings settle high; the reserved source 4 selects zero.
-    await Timer(200, unit="ns")
-    assert int(dut.uo_out.value[0]) == 1
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value[4]) == 0, "Reset did not clear the sampler"
-
-    dut.rst_n.value = 1
-    dut.ui_in.value = 0
-    await Timer(10, unit="ns")
-    assert int(dut.uo_out.value[4]) == 0, "Output changed without a clock"
-
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value[4]) == 0, "Sample arrived after only one edge"
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value[4]) == 1, "Sample did not arrive after two edges"
-
-    dut.ui_in.value = 4
-    await Timer(10, unit="ns")
-    assert int(dut.uo_out.value[4]) == 1, "Output changed when the source changed"
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value[4]) == 1, "New source arrived after only one edge"
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value[4]) == 0, "New source did not arrive after two edges"
-
-    # Make the sampled output high before checking that reset is synchronous.
-    dut.ui_in.value = 0
-    await Timer(10, unit="ns")
-    await clock_cycle(dut)
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value[4]) == 1
-
-    dut.rst_n.value = 0
-    await Timer(10, unit="ns")
-    assert int(dut.uo_out.value[4]) == 1, "Reset took effect without a clock"
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value[4]) == 0, "Clocked reset did not clear the sampler"
-
-
-@cocotb.test()
 async def test_valid_indicator(dut):
     dut.clk.value = 0
     dut.rst_n.value = 0
@@ -94,3 +48,70 @@ async def test_valid_indicator(dut):
         assert int(dut.uio_out.value[0]) == expected, (
             f"Unexpected VALID value {cycle} clocks after reset"
         )
+
+
+@cocotb.test()
+async def test_sampled_bytes(dut):
+    dut.clk.value = 0
+    dut.rst_n.value = 0
+    dut.ena.value = 1
+    dut.ui_in.value = 4
+    dut.uio_in.value = 0
+
+    # Disabled rings supply ones; the reserved source 4 supplies zeroes.
+    await Timer(200, unit="ns")
+    await clock_cycle(dut)
+    assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
+    dut.rst_n.value = 1
+    await Timer(1, unit="ns")
+
+    previous_byte = 0
+    for byte_index, expected_byte in enumerate((0xB2, 0x4D)):
+        for bit_index in range(7, -1, -1):
+            bit = (expected_byte >> bit_index) & 1
+            dut.ui_in.value = 0 if bit else 4
+            await Timer(1, unit="ns")
+
+            for cycle in range(1, 17):
+                await clock_cycle(dut)
+                byte_complete = bit_index == 0 and cycle == 16
+                expected_data = expected_byte if byte_complete else previous_byte
+                expected_valid = (byte_index + int(byte_complete)) % 2
+                assert int(dut.uo_out.value) == expected_data, (
+                    f"Unexpected data for byte {byte_index}, bit {bit_index}, "
+                    f"clock {cycle}"
+                )
+                assert int(dut.uio_out.value[0]) == expected_valid, (
+                    "VALID changed at the wrong time"
+                )
+        previous_byte = expected_byte
+
+    dut.rst_n.value = 0
+    await Timer(1, unit="ns")
+    await clock_cycle(dut)
+    assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
+    assert int(dut.uio_out.value[0]) == 0, "Reset did not clear VALID"
+
+
+@cocotb.test()
+async def test_enabled_rings_advance(dut):
+    dut.clk.value = 0
+    dut.rst_n.value = 0
+    dut.ena.value = 1
+    dut.ui_in.value = 0
+    dut.uio_in.value = 0
+
+    await Timer(200, unit="ns")
+    await clock_cycle(dut)
+    dut.rst_n.value = 1
+    await Timer(1, unit="ns")
+
+    for source in range(4):
+        dut.ui_in.value = 0x80 | source
+        await Timer(1, unit="ns")
+        for _ in range(128):
+            await clock_cycle(dut)
+        assert int(dut.uio_out.value[0]) == (source + 1) % 2, (
+            f"VALID did not toggle for source {source}"
+        )
+        assert dut.uo_out.value.is_resolvable, f"Unknown data for source {source}"

@@ -28,7 +28,7 @@ async def test_ring_selector(dut):
             # Read after all signal updates for this time step have settled.
             await ReadOnly()
 
-            rings = int(dut.uo_out.value) & 0x0F
+            rings = int(dut.user_project.out.value)
             selected = int(dut.user_project.selected_ring.value)
             # Selections 4-7 currently use the default output of zero.
             expected = (rings >> source) & 1 if source < 4 else 0

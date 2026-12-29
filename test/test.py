@@ -20,7 +20,7 @@ async def test_ring_oscillators(dut):
 
     # Give the disabled rings time to settle and synchronous reset clock edges.
     await Timer(200, unit="ns")
-    assert int(dut.uo_out.value) & 0x0F == 0x0F, "Disabled rings did not settle"
+    assert int(dut.user_project.out.value) == 0x0F, "Disabled rings did not settle"
 
     dut._log.info("Disabled rings settled")
 
@@ -30,14 +30,14 @@ async def test_ring_oscillators(dut):
     dut._log.info("Rings enabled")
 
     await Timer(1, unit="ns")
-    previous = int(dut.uo_out.value) & 0x0F
+    previous = int(dut.user_project.out.value)
     changed = 0
 
     dut._log.info("Simulation advanced after enabling")
 
     for _ in range(500):
         await Timer(1, unit="ns")
-        current = int(dut.uo_out.value) & 0x0F
+        current = int(dut.user_project.out.value)
         changed |= previous ^ current
         previous = current
 

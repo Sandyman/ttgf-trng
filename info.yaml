@@ -25,27 +25,27 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
+  ui[0]: "Source select bit 0"
+  ui[1]: "Source select bit 1"
+  ui[2]: "Source select bit 2"
   ui[3]: ""
   ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
+  ui[5]: "Sample rate select bit 0"
+  ui[6]: "Sample rate select bit 1"
   ui[7]: "Ring oscillator enable"
 
   # Outputs
-  uo[0]: "5-stage oscillator"
-  uo[1]: "9-stage oscillator"
-  uo[2]: "17-stage oscillator"
-  uo[3]: "33-stage oscillator"
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[0]: "Sample byte bit 0"
+  uo[1]: "Sample byte bit 1"
+  uo[2]: "Sample byte bit 2"
+  uo[3]: "Sample byte bit 3"
+  uo[4]: "Sample byte bit 4"
+  uo[5]: "Sample byte bit 5"
+  uo[6]: "Sample byte bit 6"
+  uo[7]: "Sample byte bit 7"
 
   # Bidirectional pins
-  uio[0]: ""
+  uio[0]: "Toggles when a sample byte is ready"
   uio[1]: ""
   uio[2]: ""
   uio[3]: ""
