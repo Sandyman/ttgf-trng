@@ -2,10 +2,9 @@
  * Copyright (c) 2026 Sander Huijsen
  * SPDX-License-Identifier: Apache-2.0
  */
+`timescale 1ns / 1ps
 
 `default_nettype none
-
-
 
 module tt_um_sandyman_trng (
     input  wire [7:0] ui_in,    // Dedicated inputs
@@ -19,8 +18,10 @@ module tt_um_sandyman_trng (
 );
 
   // All output pins must be assigned. If not used, assign to 0.
-  assign uio_out = 0;
-  assign uio_oe  = 0;
+  assign uio_out[7:1] = '0;
+  assign uio_oe[7:1]  = '0;
+
+  assign uio_oe[0] = 1'b1;
 
   logic [2:0] source_sel;
   assign source_sel = ui_in[2:0];
@@ -73,6 +74,64 @@ module tt_um_sandyman_trng (
   end
 
   assign uo_out[4] = sample_stage2;
+
+  logic [15:0] counter;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      counter <= 16'b0;
+    end else begin
+      counter <= counter + 1;
+    end
+  end
+
+  logic sample_enable;
+
+  always_comb begin
+    sample_enable = 1'b0;
+    case (rate_div)
+      2'b00: begin
+        if (counter[3:0] == 4'b1111)
+          sample_enable = 1'b1;
+      end
+      2'b01: begin
+        if (counter[7:0] == 8'b11111111)
+          sample_enable = 1'b1;
+      end
+      2'b10: begin
+        if (counter[11:0] == 12'b111111111111)
+          sample_enable = 1'b1;
+      end
+      2'b11: begin
+        if (counter[15:0] == 16'b1111111111111111)
+          sample_enable = 1'b1;
+      end
+      default: /* do nothing */ ;
+    endcase
+  end
+
+  logic [2:0] sample_counter;
+  logic [7:0] sampled_bits;
+  logic [7:0] completed_sample;
+  logic sample_valid;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      sampled_bits <= 8'b0;
+      sample_counter <= 3'b0;
+      sample_valid <= 1'b0;
+      completed_sample <= 8'b0;
+    end else if (sample_enable) begin
+      sampled_bits <= {sampled_bits[6:0], sample_stage2};
+      sample_counter <= sample_counter + 1;
+      if (sample_counter == 3'h7) begin
+        completed_sample <= {sampled_bits[6:0], sample_stage2};
+        sample_valid <= !sample_valid;
+      end
+    end
+  end
+
+  assign uio_out[0] = sample_valid;
 
 endmodule
 

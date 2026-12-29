@@ -53,3 +53,44 @@ async def test_sampler(dut):
     assert int(dut.uo_out.value[4]) == 1, "Reset took effect without a clock"
     await clock_cycle(dut)
     assert int(dut.uo_out.value[4]) == 0, "Clocked reset did not clear the sampler"
+
+
+@cocotb.test()
+async def test_valid_indicator(dut):
+    dut.clk.value = 0
+    dut.rst_n.value = 0
+    dut.ena.value = 1
+    dut.ui_in.value = 4
+    dut.uio_in.value = 0
+
+    await Timer(10, unit="ns")
+    await clock_cycle(dut)
+    assert int(dut.uio_oe.value[0]) == 1, "VALID pin is not enabled as an output"
+    assert int(dut.uio_out.value[0]) == 0, "Reset did not clear VALID"
+
+    dut.rst_n.value = 1
+    await Timer(1, unit="ns")
+
+    # Rate 00 records one sample every 16 clocks, so a byte takes 128 clocks.
+    for cycle in range(1, 385):
+        await clock_cycle(dut)
+        expected = (cycle // 128) % 2
+        assert int(dut.uio_out.value[0]) == expected, (
+            f"Unexpected VALID value after {cycle} clocks"
+        )
+
+    # A synchronous reset clears a high VALID only on the next clock edge.
+    dut.rst_n.value = 0
+    await Timer(10, unit="ns")
+    assert int(dut.uio_out.value[0]) == 1, "VALID changed before the reset edge"
+    await clock_cycle(dut)
+    assert int(dut.uio_out.value[0]) == 0, "Reset did not clear VALID"
+
+    dut.rst_n.value = 1
+    await Timer(1, unit="ns")
+    for cycle in range(1, 129):
+        await clock_cycle(dut)
+        expected = int(cycle == 128)
+        assert int(dut.uio_out.value[0]) == expected, (
+            f"Unexpected VALID value {cycle} clocks after reset"
+        )
