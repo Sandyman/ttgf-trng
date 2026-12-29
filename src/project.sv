@@ -5,6 +5,8 @@
 
 `default_nettype none
 
+
+
 module tt_um_sandyman_trng (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
@@ -22,6 +24,29 @@ module tt_um_sandyman_trng (
   assign uio_oe  = 0;
 
   // List all unused inputs to prevent warnings
-  wire _unused = &{ena, clk, rst_n, 1'b0};
+  logic _unused;
+  assign _unused = &{ena, clk, rst_n, 1'b0};
+
+  logic [2:0] source_sel;
+  assign source_sel = ui_in[2:0];
+
+  logic [1:0] rate_div;
+  assign rate_div = ui_in[6:5];
+
+  logic enable;
+  assign enable = ui_in[7];
+
+  logic [3:0] out;
+
+  for (genvar r = 0; r < 4; r++) begin : gen_ring_osc
+      ring_osc #(
+        .STAGES((4 << r) + 1) // 5, 9, 17, 33
+      ) u_ro (
+          .enable (enable),
+          .out    (out[r])
+      );
+  end
 
 endmodule
+
+`default_nettype wire
