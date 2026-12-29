@@ -48,6 +48,18 @@ module tt_um_sandyman_trng (
   assign uo_out[3:0] = out;
   assign uo_out[7:4] = '0;
 
+  logic selected_ring;
+
+  always_comb begin
+    case (source_sel)
+      3'b000: selected_ring = out[0];
+      3'b001: selected_ring = out[1];
+      3'b010: selected_ring = out[2];
+      3'b011: selected_ring = out[3];
+      default: selected_ring = 1'b0;
+    endcase
+  end
+
 endmodule
 
 `default_nettype wire
