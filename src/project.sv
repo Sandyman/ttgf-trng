@@ -17,6 +17,8 @@ module tt_um_sandyman_trng (
     input  wire       rst_n     // reset_n - low to reset
 );
 
+  logic [7:0] view_data;
+
   // All output pins must be assigned. If not used, assign to 0.
   assign uio_out[7:1] = '0;
   assign uio_oe[7:1]  = '0;
@@ -28,6 +30,9 @@ module tt_um_sandyman_trng (
 
   logic [1:0] rate_div;
   assign rate_div = ui_in[6:5];
+
+  logic [1:0] view_sel;
+  assign view_sel = ui_in[4:3];
 
   // List all unused inputs to prevent warnings
   logic _unused;
@@ -134,7 +139,14 @@ module tt_um_sandyman_trng (
 
   assign uio_out[0] = sample_valid;
 
-  assign uo_out = completed_sample;
+  always_comb begin
+    case (view_sel)
+      2'b00: view_data = completed_sample;
+      default: view_data = '0;
+    endcase
+  end
+
+  assign uo_out = view_data;
 
   logic [3:0] taps;
   logic tap_dst;
