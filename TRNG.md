@@ -1,11 +1,11 @@
 # TRNG interface
 
-The current design selects and samples rings 0-3, outputs raw bytes on
-`uo[7:0]`, and toggles `uio[0]` for each byte. It implements the sample rates
-below. The table also includes planned features: view selection, the extra
-`uio` outputs and sources 4-5 are not implemented. Sources 4-7 currently
-select zero. Reset after changing settings to discard any partially collected
-byte.
+The current design selects and samples individual rings, their XOR or the
+deterministic LFSR control source, outputs raw bytes on `uo[7:0]`, and toggles
+`uio[0]` for each byte. It implements the sample rates below. The table also
+includes planned features: view selection and the extra `uio` outputs are not
+implemented. Sources 6-7 currently select zero. Reset after changing settings
+to discard any partially collected byte.
 
 ## Pinout
 

@@ -46,15 +46,21 @@ module tt_um_sandyman_trng (
       );
   end
 
-  logic selected_ring;
+  logic [12:0] lfsr;
 
+  logic xored_rings;
+  assign xored_rings = ^out;
+
+  logic selected_source;
   always_comb begin
     case (source_sel)
-      3'b000: selected_ring = out[0];
-      3'b001: selected_ring = out[1];
-      3'b010: selected_ring = out[2];
-      3'b011: selected_ring = out[3];
-      default: selected_ring = 1'b0;
+      3'b000: selected_source = out[0];
+      3'b001: selected_source = out[1];
+      3'b010: selected_source = out[2];
+      3'b011: selected_source = out[3];
+      3'b100: selected_source = xored_rings;
+      3'b101: selected_source = lfsr[0];
+      default: selected_source = 1'b0;
     endcase
   end
 
@@ -65,7 +71,7 @@ module tt_um_sandyman_trng (
       sample_stage1 <= 1'b0;
       sample_stage2 <= 1'b0;
     end else begin
-      sample_stage1 <= selected_ring;
+      sample_stage1 <= selected_source;
       sample_stage2 <= sample_stage1;
     end
   end
@@ -129,6 +135,20 @@ module tt_um_sandyman_trng (
   assign uio_out[0] = sample_valid;
 
   assign uo_out = completed_sample;
+
+  logic [3:0] taps;
+  logic tap_dst;
+
+  assign taps = {lfsr[0], lfsr[1], lfsr[3], lfsr[4]};
+  assign tap_dst = ^taps;
+
+  always_ff @(posedge clk) begin
+    if (!rst_n) begin
+      lfsr <= 13'h1;
+    end else begin
+      lfsr <= {tap_dst, lfsr[12:1]};
+    end
+  end
 
 endmodule
 

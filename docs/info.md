@@ -1,8 +1,10 @@
 ## How it works
 
 This work-in-progress entropy microscope contains four ring oscillators with 5,
-9, 17 and 33 inverter stages. `ui[2:0]` selects a ring using values 0 through
-3; values 4 through 7 currently select zero. `ui[7]` enables the rings.
+9, 17 and 33 inverter stages. `ui[2:0]` selects an individual ring using
+values 0 through 3, their XOR using 4, or a deterministic 13-bit LFSR control
+source using 5. Values 6 and 7 select zero. `ui[7]` enables the rings; the
+control source runs independently of that enable.
 
 The selected signal is sampled using `clk`. `ui[6:5]` selects one sample every
 16, 256, 4,096 or 65,536 clocks, respectively. Eight samples are collected into
@@ -12,7 +14,8 @@ a new byte is ready; the byte stays unchanged until the next one is ready.
 configured as inputs, and `ui[4:3]` is not used yet.
 
 Randomness measurements and health tests are not yet implemented. The design
-has not yet been validated as a random number generator.
+has not yet been validated as a random number generator. The control source is
+predictable and is intended for testing, not as a source of entropy.
 
 ## How to test
 

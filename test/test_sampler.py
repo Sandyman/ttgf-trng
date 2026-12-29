@@ -14,7 +14,7 @@ async def test_valid_indicator(dut):
     dut.clk.value = 0
     dut.rst_n.value = 0
     dut.ena.value = 1
-    dut.ui_in.value = 4
+    dut.ui_in.value = 6
     dut.uio_in.value = 0
 
     await Timer(10, unit="ns")
@@ -55,10 +55,10 @@ async def test_sampled_bytes(dut):
     dut.clk.value = 0
     dut.rst_n.value = 0
     dut.ena.value = 1
-    dut.ui_in.value = 4
+    dut.ui_in.value = 6
     dut.uio_in.value = 0
 
-    # Disabled rings supply ones; the reserved source 4 supplies zeroes.
+    # Disabled rings supply ones; the reserved source 6 supplies zeroes.
     await Timer(200, unit="ns")
     await clock_cycle(dut)
     assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
@@ -69,7 +69,7 @@ async def test_sampled_bytes(dut):
     for byte_index, expected_byte in enumerate((0xB2, 0x4D)):
         for bit_index in range(7, -1, -1):
             bit = (expected_byte >> bit_index) & 1
-            dut.ui_in.value = 0 if bit else 4
+            dut.ui_in.value = 0 if bit else 6
             await Timer(1, unit="ns")
 
             for cycle in range(1, 17):
@@ -106,7 +106,7 @@ async def test_enabled_rings_advance(dut):
     dut.rst_n.value = 1
     await Timer(1, unit="ns")
 
-    for source in range(4):
+    for source in range(5):
         dut.ui_in.value = 0x80 | source
         await Timer(1, unit="ns")
         for _ in range(128):
@@ -115,3 +115,32 @@ async def test_enabled_rings_advance(dut):
             f"VALID did not toggle for source {source}"
         )
         assert dut.uo_out.value.is_resolvable, f"Unknown data for source {source}"
+
+
+@cocotb.test()
+async def test_control_source_bytes(dut):
+    dut.clk.value = 0
+    dut.rst_n.value = 0
+    dut.ena.value = 1
+    dut.ui_in.value = 5
+    dut.uio_in.value = 0
+
+    # The control source runs with the rings disabled and repeats after reset.
+    for run in range(2):
+        dut.rst_n.value = 0
+        await Timer(10, unit="ns")
+        await clock_cycle(dut)
+        assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
+        assert int(dut.uio_out.value[0]) == 0, "Reset did not clear VALID"
+
+        dut.rst_n.value = 1
+        await Timer(1, unit="ns")
+        for byte_index, expected in enumerate((0xAC, 0xA2, 0xD6)):
+            for _ in range(128):
+                await clock_cycle(dut)
+            actual = int(dut.uo_out.value)
+            assert actual == expected, (
+                f"Run {run}, byte {byte_index}: expected {expected:#04x}, "
+                f"got {actual:#04x}"
+            )
+            assert int(dut.uio_out.value[0]) == (byte_index + 1) % 2

@@ -9,10 +9,10 @@ async def test_sampler(dut):
     dut.clk.value = 0
     dut.rst_n.value = 0
     dut.ena.value = 1
-    dut.ui_in.value = 4
+    dut.ui_in.value = 6
     dut.uio_in.value = 0
 
-    # Disabled rings settle high; the reserved source 4 selects zero.
+    # Disabled rings settle high; the reserved source 6 selects zero.
     await Timer(200, unit="ns")
     assert int(dut.user_project.out.value[0]) == 1
     await clock_cycle(dut)
@@ -36,7 +36,7 @@ async def test_sampler(dut):
         "Sample did not arrive after two edges"
     )
 
-    dut.ui_in.value = 4
+    dut.ui_in.value = 6
     await Timer(10, unit="ns")
     assert int(dut.user_project.sample_stage2.value) == 1, (
         "Output changed when the source changed"
