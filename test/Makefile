@@ -14,7 +14,7 @@ ifneq ($(GATES),yes)
 SIM_BUILD				= sim_build/rtl
 COMPILE_ARGS    += -DSIM
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
-COCOTB_TEST_MODULES = test,test_selector
+COCOTB_TEST_MODULES = test,test_selector,test_sampler
 
 else
 
@@ -32,7 +32,7 @@ VERILOG_SOURCES += $(DELAYED_CELL_MODELS)
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
-COCOTB_TEST_MODULES = test
+COCOTB_TEST_MODULES = test,test_sampler
 
 endif
 
