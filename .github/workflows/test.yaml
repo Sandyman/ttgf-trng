@@ -26,6 +26,7 @@ jobs:
       - name: Run tests
         run: |
           cd test
+          python -m pytest -q test_prepare_gate_models.py
           make clean
           make
           # make will return success even if the tests fail, so check results.xml for failed tests

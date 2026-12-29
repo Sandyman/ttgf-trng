@@ -24,6 +24,12 @@ Then run:
 make -B GATES=yes
 ```
 
+The gate-level build creates a temporary copy of the GF180 cell models under
+`sim_build/gl`, adding a 1 ns delay to the functional inverter models so the
+ring oscillators can advance in simulation. The installed PDK is unchanged.
+These artificial delays do not model silicon timing or randomness. `PDK_ROOT`
+must point to the installed PDK, including when running locally.
+
 If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
 
 ```sh
