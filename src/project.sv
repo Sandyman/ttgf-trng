@@ -19,13 +19,8 @@ module tt_um_sandyman_trng (
 );
 
   // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = ui_in + uio_in;  // Example: ou_out is the sum of ui_in and uio_in
   assign uio_out = 0;
   assign uio_oe  = 0;
-
-  // List all unused inputs to prevent warnings
-  logic _unused;
-  assign _unused = &{ena, clk, rst_n, 1'b0};
 
   logic [2:0] source_sel;
   assign source_sel = ui_in[2:0];
@@ -33,11 +28,14 @@ module tt_um_sandyman_trng (
   logic [1:0] rate_div;
   assign rate_div = ui_in[6:5];
 
+  // List all unused inputs to prevent warnings
+  logic _unused;
+  assign _unused = &{ena, clk, rst_n, 1'b0, uio_in, ui_in[4:3], source_sel, rate_div};
+
   logic enable;
   assign enable = ui_in[7];
 
   logic [3:0] out;
-
   for (genvar r = 0; r < 4; r++) begin : gen_ring_osc
       ring_osc #(
         .STAGES((4 << r) + 1) // 5, 9, 17, 33
@@ -46,6 +44,9 @@ module tt_um_sandyman_trng (
           .out    (out[r])
       );
   end
+
+  assign uo_out[3:0] = out;
+  assign uo_out[7:4] = '0;
 
 endmodule
 
