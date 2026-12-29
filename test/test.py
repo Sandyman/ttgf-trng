@@ -13,15 +13,24 @@ async def test_ring_oscillators(dut):
     dut.ui_in.value = 0
     dut.uio_in.value = 0
 
+    dut._log.info("Waiting for disabled rings")
+
     # Give the disabled rings time to settle.
     await Timer(200, unit="ns")
     assert int(dut.uo_out.value) & 0x0F == 0x0F, "Disabled rings did not settle"
 
+    dut._log.info("Disabled rings settled")
+
     dut.rst_n.value = 1
     dut.ui_in.value = 0x80  # Set ui_in[7] to enable the rings.
+
+    dut._log.info("Rings enabled")
+
     await Timer(1, unit="ns")
     previous = int(dut.uo_out.value) & 0x0F
     changed = 0
+
+    dut._log.info("Simulation advanced after enabling")
 
     for _ in range(500):
         await Timer(1, unit="ns")
