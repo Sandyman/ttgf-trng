@@ -2,10 +2,13 @@
 
 The current design selects and samples individual rings, their XOR or the
 deterministic LFSR control source, outputs raw bytes on `uo[7:0]`, and toggles
-`uio[0]` for each byte. It implements the sample rates below. The table also
-includes planned features: view selection and the extra `uio` outputs are not
-implemented. Sources 6-7 currently select zero. Reset after changing settings
-to discard any partially collected byte.
+`uio[0]` for each byte. View 0 shows the raw byte; views 1-3 currently show
+zero while `uio[0]` continues to indicate raw-byte updates. Ignore it in
+placeholder views; after switching to view 0, let the selection settle, note
+the current level and wait for the next toggle. The table also includes planned
+features: the extra `uio` outputs are not implemented. Sources 6-7 currently
+select zero. Reset after changing settings to discard any partially collected
+byte.
 
 ## Pinout
 
