@@ -31,7 +31,7 @@ async def test_ring_selector(dut):
             await ReadOnly()
 
             rings = int(dut.user_project.out.value)
-            selected = int(dut.user_project.selected_source.value)
+            selected = int(dut.user_project.smplr.selected_source.value)
             if source < 4:
                 expected = (rings >> source) & 1
             elif source == 4:

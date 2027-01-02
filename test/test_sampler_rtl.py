@@ -16,37 +16,37 @@ async def test_sampler(dut):
     await Timer(200, unit="ns")
     assert int(dut.user_project.out.value[0]) == 1
     await clock_cycle(dut)
-    assert int(dut.user_project.sample_stage2.value) == 0, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 0, (
         "Reset did not clear the sampler"
     )
 
     dut.rst_n.value = 1
     dut.ui_in.value = 0
     await Timer(10, unit="ns")
-    assert int(dut.user_project.sample_stage2.value) == 0, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 0, (
         "Output changed without a clock"
     )
 
     await clock_cycle(dut)
-    assert int(dut.user_project.sample_stage2.value) == 0, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 0, (
         "Sample arrived after only one edge"
     )
     await clock_cycle(dut)
-    assert int(dut.user_project.sample_stage2.value) == 1, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 1, (
         "Sample did not arrive after two edges"
     )
 
     dut.ui_in.value = 6
     await Timer(10, unit="ns")
-    assert int(dut.user_project.sample_stage2.value) == 1, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 1, (
         "Output changed when the source changed"
     )
     await clock_cycle(dut)
-    assert int(dut.user_project.sample_stage2.value) == 1, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 1, (
         "New source arrived after only one edge"
     )
     await clock_cycle(dut)
-    assert int(dut.user_project.sample_stage2.value) == 0, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 0, (
         "New source did not arrive after two edges"
     )
 
@@ -55,15 +55,15 @@ async def test_sampler(dut):
     await Timer(10, unit="ns")
     await clock_cycle(dut)
     await clock_cycle(dut)
-    assert int(dut.user_project.sample_stage2.value) == 1
+    assert int(dut.user_project.smplr.sample_stage2.value) == 1
 
     dut.rst_n.value = 0
     await Timer(10, unit="ns")
-    assert int(dut.user_project.sample_stage2.value) == 1, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 1, (
         "Reset took effect without a clock"
     )
     await clock_cycle(dut)
-    assert int(dut.user_project.sample_stage2.value) == 0, (
+    assert int(dut.user_project.smplr.sample_stage2.value) == 0, (
         "Clocked reset did not clear the sampler"
     )
 
