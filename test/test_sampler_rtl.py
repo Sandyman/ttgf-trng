@@ -12,7 +12,7 @@ async def test_sampler(dut):
     dut.ui_in.value = 6
     dut.uio_in.value = 0
 
-    # Disabled rings settle high; the reserved source 6 selects zero.
+    # Disabled rings settle high; constant source 6 selects zero.
     await Timer(200, unit="ns")
     assert int(dut.user_project.out.value[0]) == 1
     await clock_cycle(dut)

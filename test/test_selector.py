@@ -39,7 +39,7 @@ async def test_ring_selector(dut):
             elif source == 5:
                 expected = int(dut.user_project.lfsr.value) & 1
             else:
-                expected = 0
+                expected = source - 6
             assert selected == expected, f"Incorrect output for source {source}"
 
             if source < 6:

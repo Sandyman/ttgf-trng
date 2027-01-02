@@ -2,9 +2,9 @@
  * Copyright (c) 2026 Sander Huijsen
  * SPDX-License-Identifier: Apache-2.0
  */
-`timescale 1ns / 1ps
 
 `default_nettype none
+`timescale 1ns / 1ps
 
 module tt_um_sandyman_trng (
     input  wire [7:0] ui_in,    // Dedicated inputs
@@ -65,6 +65,8 @@ module tt_um_sandyman_trng (
       3'b011: selected_source = out[3];
       3'b100: selected_source = xored_rings;
       3'b101: selected_source = lfsr[0];
+      3'b110: selected_source = 1'b0;
+      3'b111: selected_source = 1'b1;
       default: selected_source = 1'b0;
     endcase
   end

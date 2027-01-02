@@ -58,7 +58,7 @@ async def test_sampled_bytes(dut):
     dut.ui_in.value = 6
     dut.uio_in.value = 0
 
-    # Disabled rings supply ones; the reserved source 6 supplies zeroes.
+    # Disabled rings supply ones; constant source 6 supplies zeroes.
     await Timer(200, unit="ns")
     await clock_cycle(dut)
     assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
@@ -91,6 +91,38 @@ async def test_sampled_bytes(dut):
     await clock_cycle(dut)
     assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
     assert int(dut.uio_out.value[0]) == 0, "Reset did not clear VALID"
+
+
+@cocotb.test()
+async def test_constant_sources(dut):
+    dut.clk.value = 0
+    dut.ena.value = 1
+    dut.uio_in.value = 0
+
+    for ring_enable in (0x00, 0x80):
+        dut.rst_n.value = 0
+        dut.ui_in.value = ring_enable | 7
+        await Timer(200, unit="ns")
+        await clock_cycle(dut)
+        dut.rst_n.value = 1
+        await Timer(1, unit="ns")
+
+        # Switch at a byte boundary; each source settles before the next sample.
+        for source, previous, expected, valid in (
+            (7, 0x00, 0xFF, 1),
+            (6, 0xFF, 0x00, 0),
+        ):
+            dut.ui_in.value = ring_enable | source
+            await Timer(1, unit="ns")
+            for cycle in range(1, 129):
+                await clock_cycle(dut)
+                byte_complete = cycle == 128
+                assert int(dut.uo_out.value) == (
+                    expected if byte_complete else previous
+                ), f"Incorrect byte for source {source} at clock {cycle}"
+                assert int(dut.uio_out.value[0]) == (
+                    valid if byte_complete else 1 - valid
+                ), f"Incorrect VALID for source {source} at clock {cycle}"
 
 
 @cocotb.test()

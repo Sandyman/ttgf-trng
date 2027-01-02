@@ -4,6 +4,7 @@
  */
 
 `default_nettype none
+`timescale 1ns / 1ps
 
 module ring_osc #(
     parameter int STAGES = 5    // must be odd

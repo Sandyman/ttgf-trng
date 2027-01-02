@@ -6,9 +6,8 @@ deterministic LFSR control source, outputs raw bytes on `uo[7:0]`, and toggles
 zero while `uio[0]` continues to indicate raw-byte updates. Ignore it in
 placeholder views; after switching to view 0, let the selection settle, note
 the current level and wait for the next toggle. The table also includes planned
-features: the extra `uio` outputs are not implemented. Sources 6-7 currently
-select zero. Reset after changing settings to discard any partially collected
-byte.
+features: the extra `uio` outputs are not implemented. Reset after changing
+settings to discard any partially collected byte.
 
 ## Pinout
 
@@ -38,7 +37,8 @@ byte.
 | 3         | 33-stage ring         |
 | 4         | XOR of all four rings |
 | 5         | Control source (LFSR) |
-| 6–7       | Reserved              |
+| 6         | 0                     |
+| 7         | 1                     |
 
 ## View select
 

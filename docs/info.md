@@ -3,8 +3,9 @@
 This work-in-progress entropy microscope contains four ring oscillators with 5,
 9, 17 and 33 inverter stages. `ui[2:0]` selects an individual ring using
 values 0 through 3, their XOR using 4, or a deterministic 13-bit LFSR control
-source using 5. Values 6 and 7 select zero. `ui[7]` enables the rings; the
-control source runs independently of that enable.
+source using 5. Values 6 and 7 select constant zero and one, respectively.
+`ui[7]` enables the rings; the control and constant sources run independently
+of that enable.
 
 The selected signal is sampled using `clk`. `ui[6:5]` selects one sample every
 16, 256, 4,096 or 65,536 clocks, respectively. Eight samples are collected into
