@@ -66,3 +66,21 @@ async def test_sampler(dut):
     assert int(dut.user_project.sample_stage2.value) == 0, (
         "Clocked reset did not clear the sampler"
     )
+
+
+@cocotb.test()
+async def test_frequency_view_uses_divide_by_64(dut):
+    dut.clk.value = 0
+    dut.rst_n.value = 0
+    dut.ena.value = 1
+    dut.ui_in.value = 0x80 | (1 << 3)
+    dut.uio_in.value = 0
+    await Timer(200, unit="ns")
+    await clock_cycle(dut)
+    dut.rst_n.value = 1
+
+    # The simulated five-stage ring has a 10 ns period, equal to clk.
+    # After startup, each 256-clock window contains four divided edges.
+    for _ in range(3 * 256 + 16):
+        await clock_cycle(dut)
+    assert int(dut.uo_out.value) == 4, "Frequency view did not count the divided ring"

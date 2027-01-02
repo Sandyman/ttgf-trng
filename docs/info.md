@@ -10,9 +10,20 @@ of that enable.
 The selected signal is sampled using `clk`. `ui[6:5]` selects one sample every
 16, 256, 4,096 or 65,536 clocks, respectively. Eight samples are collected into
 a byte with the oldest bit in bit 7. When `ui[4:3]` is 0, `uo[7:0]` shows the
-latest byte; the other views currently show zero. `uio[0]` toggles whenever a
-new raw byte is ready, even in placeholder views. `rst_n` is an active-low
-synchronous reset. The other bidirectional pins are configured as inputs.
+latest byte. View 1 shows a frequency count, and views 2 and 3 show zero.
+`uio[0]` toggles whenever a new raw byte is ready, regardless of the selected
+view. The sampler uses an active-low synchronous reset. The frequency path
+also uses asynchronous reset assertion. The other bidirectional pins are
+configured as inputs.
+
+For view 1, each ring is divided by 64 before its rising edges are counted
+over 256 `clk` cycles. `ui[1:0]` selects the ring; `ui[2]` is ignored for
+this view. With a stable source and no missed edges, the estimated ring
+frequency is `count * clk_frequency / 4`. Counts are quantized, and the
+system clock must be fast enough to sample both levels of the divided signal.
+This view has no separate valid indicator. After reset, enabling a ring, or
+changing the selector, allow the ring and divider to start and discard any
+partial measurement; selector changes do not currently restart the window.
 
 Randomness measurements and health tests are not yet implemented. The design
 has not yet been validated as a random number generator. The control source is

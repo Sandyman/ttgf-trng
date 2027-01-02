@@ -20,17 +20,18 @@ The RTL run checks the ring oscillators, selector, LFSR and sampler using
 internal signals. These checks do not run against the synthesized gate-level
 netlist. The tests in `test_sampler.py` check the byte and VALID output pins
 against both RTL and gate-level designs, including the control source and
-enabled rings. It also checks the frequency view with the rings disabled.
+enabled rings. It also checks the frequency view with rings enabled and disabled.
 
-To test the standalone divider, including reset and its divide-by-16 output:
+To test the standalone divider, including reset and its divide-by-64 output:
 
 ```sh
 make -B -f Makefile.divider
 python -m cocotb_tools.check_results divider_results.xml
 ```
 
-The divider test also runs in the RTL test workflow. It checks digital behavior,
-not whether the divider meets timing at the physical ring frequency.
+The divider test also runs in the RTL test workflow. It checks ripple-stage
+sequencing, reset and restart, not whether the divider meets timing at the
+physical ring frequency.
 
 To test the standalone frequency counter:
 

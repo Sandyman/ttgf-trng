@@ -206,6 +206,22 @@ async def test_frequency_view_with_disabled_rings(dut):
 
 
 @cocotb.test()
+async def test_frequency_view_with_enabled_ring(dut):
+    dut.clk.value = 0
+    dut.rst_n.value = 0
+    dut.ena.value = 1
+    dut.ui_in.value = 0x80 | (1 << 3)
+    dut.uio_in.value = 0
+
+    await Timer(200, unit="ns")
+    await clock_cycle(dut)
+    dut.rst_n.value = 1
+    for _ in range(3 * 256 + 16):
+        await clock_cycle(dut)
+    assert int(dut.uo_out.value) > 0, "Frequency view did not count the enabled ring"
+
+
+@cocotb.test()
 async def test_enabled_rings_advance(dut):
     dut.clk.value = 0
     dut.rst_n.value = 0
