@@ -35,6 +35,8 @@ jobs:
           python -m cocotb_tools.check_results divider_results.xml
           make -f Makefile.counter
           python -m cocotb_tools.check_results counter_results.xml
+          make -f Makefile.sampler
+          python -m cocotb_tools.check_results sampler_results.xml
 
       - name: Test Summary
         uses: test-summary/action@v2.4
@@ -43,6 +45,7 @@ jobs:
             test/results.xml
             test/divider_results.xml
             test/counter_results.xml
+            test/sampler_results.xml
         if: always()
 
       - name: upload waveform and test results
@@ -55,4 +58,5 @@ jobs:
             test/results.xml
             test/divider_results.xml
             test/counter_results.xml
+            test/sampler_results.xml
             test/output/*

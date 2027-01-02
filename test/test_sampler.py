@@ -9,6 +9,16 @@ async def clock_cycle(dut):
     await Timer(5, unit="ns")
 
 
+async def release_sampler_reset(dut):
+    dut.rst_n.value = 1
+    await Timer(1, unit="ns")
+    for _ in range(2):
+        await clock_cycle(dut)
+    if int(dut.ui_in.value) & 0x67:
+        for _ in range(3):
+            await clock_cycle(dut)
+
+
 @cocotb.test()
 async def test_valid_indicator(dut):
     dut.clk.value = 0
@@ -25,10 +35,10 @@ async def test_valid_indicator(dut):
     dut.rst_n.value = 1
     await Timer(1, unit="ns")
 
-    # Rate 00 records one sample every 16 clocks, so a byte takes 128 clocks.
-    for cycle in range(1, 385):
+    # Reset release and the nonzero selector take five clocks to settle.
+    for cycle in range(1, 390):
         await clock_cycle(dut)
-        expected = (cycle // 128) % 2
+        expected = (max(0, cycle - 5) // 128) % 2
         assert int(dut.uio_out.value[0]) == expected, (
             f"Unexpected VALID value after {cycle} clocks"
         )
@@ -42,55 +52,12 @@ async def test_valid_indicator(dut):
 
     dut.rst_n.value = 1
     await Timer(1, unit="ns")
-    for cycle in range(1, 129):
+    for cycle in range(1, 134):
         await clock_cycle(dut)
-        expected = int(cycle == 128)
+        expected = int(cycle == 133)
         assert int(dut.uio_out.value[0]) == expected, (
             f"Unexpected VALID value {cycle} clocks after reset"
         )
-
-
-@cocotb.test()
-async def test_sampled_bytes(dut):
-    dut.clk.value = 0
-    dut.rst_n.value = 0
-    dut.ena.value = 1
-    dut.ui_in.value = 6
-    dut.uio_in.value = 0
-
-    # Disabled rings supply ones; constant source 6 supplies zeroes.
-    await Timer(200, unit="ns")
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
-    dut.rst_n.value = 1
-    await Timer(1, unit="ns")
-
-    previous_byte = 0
-    for byte_index, expected_byte in enumerate((0xB2, 0x4D)):
-        for bit_index in range(7, -1, -1):
-            bit = (expected_byte >> bit_index) & 1
-            dut.ui_in.value = 0 if bit else 6
-            await Timer(1, unit="ns")
-
-            for cycle in range(1, 17):
-                await clock_cycle(dut)
-                byte_complete = bit_index == 0 and cycle == 16
-                expected_data = expected_byte if byte_complete else previous_byte
-                expected_valid = (byte_index + int(byte_complete)) % 2
-                assert int(dut.uo_out.value) == expected_data, (
-                    f"Unexpected data for byte {byte_index}, bit {bit_index}, "
-                    f"clock {cycle}"
-                )
-                assert int(dut.uio_out.value[0]) == expected_valid, (
-                    "VALID changed at the wrong time"
-                )
-        previous_byte = expected_byte
-
-    dut.rst_n.value = 0
-    await Timer(1, unit="ns")
-    await clock_cycle(dut)
-    assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
-    assert int(dut.uio_out.value[0]) == 0, "Reset did not clear VALID"
 
 
 @cocotb.test()
@@ -104,8 +71,7 @@ async def test_constant_sources(dut):
         dut.ui_in.value = ring_enable | 7
         await Timer(200, unit="ns")
         await clock_cycle(dut)
-        dut.rst_n.value = 1
-        await Timer(1, unit="ns")
+        await release_sampler_reset(dut)
 
         # Switch at a byte boundary; each source settles before the next sample.
         for source, previous, expected, valid in (
@@ -114,6 +80,11 @@ async def test_constant_sources(dut):
         ):
             dut.ui_in.value = ring_enable | source
             await Timer(1, unit="ns")
+            if source == 6:
+                for _ in range(3):
+                    await clock_cycle(dut)
+                    assert int(dut.uo_out.value) == previous
+                    assert int(dut.uio_out.value[0]) == 1 - valid
             for cycle in range(1, 129):
                 await clock_cycle(dut)
                 byte_complete = cycle == 128
@@ -136,8 +107,7 @@ async def test_placeholder_views(dut):
     # A disabled ring supplies ones, making the raw byte visibly nonzero.
     await Timer(200, unit="ns")
     await clock_cycle(dut)
-    dut.rst_n.value = 1
-    await Timer(1, unit="ns")
+    await release_sampler_reset(dut)
     for _ in range(128):
         await clock_cycle(dut)
     assert int(dut.uo_out.value) == 0xFF
@@ -151,6 +121,9 @@ async def test_placeholder_views(dut):
         assert int(dut.uo_out.value) == 0, f"View {view} did not show zero"
         assert int(dut.uio_out.value[0]) == 1, "View switch changed VALID"
 
+        for _ in range(3):
+            await clock_cycle(dut)
+            assert int(dut.uio_out.value[0]) == 1
         for cycle in range(1, 129):
             await clock_cycle(dut)
             assert int(dut.uo_out.value) == 0, f"View {view} exposed raw data"
@@ -166,6 +139,10 @@ async def test_placeholder_views(dut):
 
         dut.ui_in.value = 0
         await Timer(1, unit="ns")
+        for _ in range(3):
+            await clock_cycle(dut)
+            assert int(dut.uo_out.value) == 0
+            assert int(dut.uio_out.value[0]) == 0
         for cycle in range(1, 129):
             await clock_cycle(dut)
             assert int(dut.uo_out.value) == (0xFF if cycle == 128 else 0), (
@@ -184,8 +161,7 @@ async def test_frequency_view_with_disabled_rings(dut):
 
     await Timer(200, unit="ns")
     await clock_cycle(dut)
-    dut.rst_n.value = 1
-    await Timer(1, unit="ns")
+    await release_sampler_reset(dut)
     for _ in range(128):
         await clock_cycle(dut)
     assert int(dut.uo_out.value) == 0xFF
@@ -263,12 +239,14 @@ async def test_enabled_rings_advance(dut):
 
     await Timer(200, unit="ns")
     await clock_cycle(dut)
-    dut.rst_n.value = 1
-    await Timer(1, unit="ns")
+    await release_sampler_reset(dut)
 
     for source in range(5):
         dut.ui_in.value = 0x80 | source
         await Timer(1, unit="ns")
+        if source:
+            for _ in range(3):
+                await clock_cycle(dut)
         for _ in range(128):
             await clock_cycle(dut)
         assert int(dut.uio_out.value[0]) == (source + 1) % 2, (
@@ -293,9 +271,9 @@ async def test_control_source_bytes(dut):
         assert int(dut.uo_out.value) == 0, "Reset did not clear the data output"
         assert int(dut.uio_out.value[0]) == 0, "Reset did not clear VALID"
 
-        dut.rst_n.value = 1
-        await Timer(1, unit="ns")
-        for byte_index, expected in enumerate((0xAC, 0xA2, 0xD6)):
+        await release_sampler_reset(dut)
+        # The LFSR runs while reset and selector changes settle.
+        for byte_index, expected in enumerate((0x3B, 0xC1, 0x72)):
             for _ in range(128):
                 await clock_cycle(dut)
             actual = int(dut.uo_out.value)

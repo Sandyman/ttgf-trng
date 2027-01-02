@@ -1,0 +1,9 @@
+SIM ?= icarus
+TOPLEVEL_LANG = verilog
+VERILOG_SOURCES = $(PWD)/../src/sampler.sv
+TOPLEVEL = sampler
+COCOTB_TEST_MODULES = test_sampler_unit
+SIM_BUILD = sim_build/sampler
+COCOTB_RESULTS_FILE = sampler_results.xml
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

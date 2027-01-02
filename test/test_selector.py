@@ -22,6 +22,8 @@ async def test_ring_selector(dut):
     for source in range(8):
         # Bit 7 enables the rings; bits 2:0 select the source.
         dut.ui_in.value = 0x80 | source
+        # Allow the selector synchronizer to observe the new value.
+        await Timer(30, unit="ns")
         different_rings = 0
         seen_values = set()
 

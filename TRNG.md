@@ -2,12 +2,12 @@
 
 The current design selects and samples individual rings, their XOR or the
 deterministic LFSR control source, outputs raw bytes on `uo[7:0]`, and toggles
-`uio[0]` for each byte. View 0 shows the raw byte; views 1-3 currently show
-zero while `uio[0]` continues to indicate raw-byte updates. Ignore it in
-placeholder views; after switching to view 0, let the selection settle, note
-the current level and wait for the next toggle. The table also includes planned
-features: the extra `uio` outputs are not implemented. Reset after changing
-settings to discard any partially collected byte.
+`uio[0]` for each byte, regardless of the selected view. View 0 shows the raw
+byte; view 1 shows a frequency count with its valid indicator on `uio[1]`.
+Views 2 and 3 currently show zero. After switching to view 0 or changing source
+or sample rate, let the settings settle, note the current `uio[0]` level and
+wait for the next toggle. Ring-enable changes do not yet discard a partial byte.
+The table also includes planned features on `uio[2:4]`.
 
 ## Pinout
 

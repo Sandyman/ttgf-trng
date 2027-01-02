@@ -45,6 +45,16 @@ The counter test checks reset, startup, selector and ring-enable changes,
 fixed-window counts and the frequency-valid indicator. It does not check
 physical timing.
 
+To test the standalone sampler, including changes to source and sample rate:
+
+```sh
+make -B -f Makefile.sampler
+python -m cocotb_tools.check_results sampler_results.xml
+```
+
+These tests drive the sampler inputs directly and check that settings changes
+discard partial bytes and restart the sampling interval.
+
 To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
 
 Then run:

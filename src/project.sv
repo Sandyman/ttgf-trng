@@ -74,17 +74,17 @@ module tt_um_sandyman_trng (
   );
 
   logic [12:0] lfsr;
-  logic [3:0] taps;
-  logic tap_dst;
+  logic [3:0] lfsr_taps;
+  logic lfsr_tap_dst;
 
-  assign taps = {lfsr[0], lfsr[1], lfsr[3], lfsr[4]};
-  assign tap_dst = ^taps;
+  assign lfsr_taps = {lfsr[0], lfsr[1], lfsr[3], lfsr[4]};
+  assign lfsr_tap_dst = ^lfsr_taps;
 
   always_ff @(posedge clk) begin
     if (!rst_n) begin
       lfsr <= 13'h1;
     end else begin
-      lfsr <= {tap_dst, lfsr[12:1]};
+      lfsr <= {lfsr_tap_dst, lfsr[12:1]};
     end
   end
 

@@ -27,6 +27,12 @@ async def test_sampler(dut):
         "Output changed without a clock"
     )
 
+    for _ in range(2):
+        await clock_cycle(dut)
+        assert int(dut.user_project.smplr.sample_stage2.value) == 0, (
+            "Sampler left reset before the synchronized release"
+        )
+
     await clock_cycle(dut)
     assert int(dut.user_project.smplr.sample_stage2.value) == 0, (
         "Sample arrived after only one edge"
@@ -41,20 +47,21 @@ async def test_sampler(dut):
     assert int(dut.user_project.smplr.sample_stage2.value) == 1, (
         "Output changed when the source changed"
     )
-    await clock_cycle(dut)
-    assert int(dut.user_project.smplr.sample_stage2.value) == 1, (
-        "New source arrived after only one edge"
-    )
+    for cycle in range(3):
+        await clock_cycle(dut)
+        assert int(dut.user_project.smplr.sample_stage2.value) == 1, (
+            f"New source arrived after only {cycle + 1} edges"
+        )
     await clock_cycle(dut)
     assert int(dut.user_project.smplr.sample_stage2.value) == 0, (
-        "New source did not arrive after two edges"
+        "New source did not arrive after four edges"
     )
 
     # Make the sampled output high before checking that reset is synchronous.
     dut.ui_in.value = 0
     await Timer(10, unit="ns")
-    await clock_cycle(dut)
-    await clock_cycle(dut)
+    for _ in range(4):
+        await clock_cycle(dut)
     assert int(dut.user_project.smplr.sample_stage2.value) == 1
 
     dut.rst_n.value = 0
