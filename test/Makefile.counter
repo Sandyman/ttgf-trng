@@ -1,0 +1,9 @@
+SIM ?= icarus
+TOPLEVEL_LANG = verilog
+VERILOG_SOURCES = $(PWD)/../src/counter.sv
+TOPLEVEL = counter
+COCOTB_TEST_MODULES = test_counter
+SIM_BUILD = sim_build/counter
+COCOTB_RESULTS_FILE = counter_results.xml
+
+include $(shell cocotb-config --makefiles)/Makefile.sim

@@ -31,11 +31,18 @@ jobs:
           make
           # make will return success even if the tests fail, so check results.xml for failed tests
           python -m cocotb_tools.check_results results.xml
+          make -f Makefile.divider
+          python -m cocotb_tools.check_results divider_results.xml
+          make -f Makefile.counter
+          python -m cocotb_tools.check_results counter_results.xml
 
       - name: Test Summary
         uses: test-summary/action@v2.4
         with:
-          paths: "test/results.xml"
+          paths: |
+            test/results.xml
+            test/divider_results.xml
+            test/counter_results.xml
         if: always()
 
       - name: upload waveform and test results
@@ -46,4 +53,6 @@ jobs:
           path: |
             test/tb.fst
             test/results.xml
+            test/divider_results.xml
+            test/counter_results.xml
             test/output/*

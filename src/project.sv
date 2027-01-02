@@ -51,6 +51,25 @@ module tt_um_sandyman_trng (
       );
   end
 
+  logic [3:0] div;
+  for (genvar r = 0; r < 4; r++) begin : gen_divider
+    divider u_div(
+      .rst_n      (rst_n),
+      .ring_clk   (out[r]),
+      .out        (div[r])
+    );
+  end
+
+  logic [7:0] frequency_count;
+
+  counter fc(
+    .clk(clk),
+    .rst_n(rst_n),
+    .ro(div),
+    .sel(source_sel[1:0]),
+    .count(frequency_count)
+  );
+
   logic [12:0] lfsr;
 
   logic xored_rings;
@@ -83,13 +102,13 @@ module tt_um_sandyman_trng (
     end
   end
 
-  logic [15:0] counter;
+  logic [15:0] sample_rate_counter;
 
   always_ff @(posedge clk) begin
     if (!rst_n) begin
-      counter <= 16'b0;
+      sample_rate_counter <= 16'b0;
     end else begin
-      counter <= counter + 1;
+      sample_rate_counter <= sample_rate_counter + 1;
     end
   end
 
@@ -99,19 +118,19 @@ module tt_um_sandyman_trng (
     sample_enable = 1'b0;
     case (rate_div)
       2'b00: begin
-        if (counter[3:0] == 4'b1111)
+        if (sample_rate_counter[3:0] == 4'b1111)
           sample_enable = 1'b1;
       end
       2'b01: begin
-        if (counter[7:0] == 8'b11111111)
+        if (sample_rate_counter[7:0] == 8'b11111111)
           sample_enable = 1'b1;
       end
       2'b10: begin
-        if (counter[11:0] == 12'b111111111111)
+        if (sample_rate_counter[11:0] == 12'b111111111111)
           sample_enable = 1'b1;
       end
       2'b11: begin
-        if (counter[15:0] == 16'b1111111111111111)
+        if (sample_rate_counter[15:0] == 16'b1111111111111111)
           sample_enable = 1'b1;
       end
       default: /* do nothing */ ;
@@ -141,14 +160,17 @@ module tt_um_sandyman_trng (
 
   assign uio_out[0] = sample_valid;
 
+  logic [3:0] divider;
+
   always_comb begin
     case (view_sel)
       2'b00: view_data = completed_sample;
+      2'b01: view_data = frequency_count;
       default: view_data = '0;
     endcase
   end
 
-  assign uo_out = view_data;
+  assign uo_out = view_data;  // DATA
 
   logic [3:0] taps;
   logic tap_dst;

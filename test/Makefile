@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.sv inverter.sv ring_osc.sv
+PROJECT_SOURCES = project.sv counter.sv divider.sv inverter.sv ring_osc.sv
 
 ifneq ($(GATES),yes)
 

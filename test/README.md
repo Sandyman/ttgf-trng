@@ -22,6 +22,26 @@ netlist. The tests in `test_sampler.py` check the byte and VALID output pins
 against both RTL and gate-level designs, including the control source and
 enabled rings.
 
+To test the standalone divider, including reset and its divide-by-16 output:
+
+```sh
+make -B -f Makefile.divider
+python -m cocotb_tools.check_results divider_results.xml
+```
+
+The divider test also runs in the RTL test workflow. It checks digital behavior,
+not whether the divider meets timing at the physical ring frequency.
+
+To test the standalone frequency counter:
+
+```sh
+make -B -f Makefile.counter
+python -m cocotb_tools.check_results counter_results.xml
+```
+
+The counter test checks reset, startup, selection and fixed-window counts. It
+does not check selector changes during a measurement or physical timing.
+
 To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
 
 Then run:

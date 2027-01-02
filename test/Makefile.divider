@@ -1,0 +1,9 @@
+SIM ?= icarus
+TOPLEVEL_LANG = verilog
+VERILOG_SOURCES = $(PWD)/../src/divider.sv
+TOPLEVEL = divider
+COCOTB_TEST_MODULES = test_divider
+SIM_BUILD = sim_build/divider
+COCOTB_RESULTS_FILE = divider_results.xml
+
+include $(shell cocotb-config --makefiles)/Makefile.sim
