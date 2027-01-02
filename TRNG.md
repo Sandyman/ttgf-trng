@@ -18,8 +18,8 @@ settings to discard any partially collected byte.
 | `ui[6:5]`  | Input     | `RATE_SEL`  | Sample rate                                        |
 | `ui[7]`    | Input     | `RING_EN`   | 1 = rings run, 0 = stopped                         |
 | `uo[7:0]`  | Output    | `DATA[7:0]` | Data byte for the selected view                    |
-| `uio[0]`   | Output    | `VALID`     | Flips on each new byte                             |
-| `uio[1]`   | Output    | `RAW_BIT`   | Latest sample from the selected source             |
+| `uio[0]`   | Output    | `SVALID`    | Flips on each new byte                             |
+| `uio[1]`   | Output    | `FVALID`    | Frequency count is valid.                          |
 | `uio[2]`   | Output    | `STUCK`     | 32 identical bits in a row                         |
 | `uio[3]`   | Output    | `BIAS`      | Fewer than 96 or more than 160 ones in 256 samples |
 | `uio[4]`   | Output    | `RING_TAP`  | Divided-down ring signal                           |

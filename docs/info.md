@@ -12,20 +12,24 @@ The selected signal is sampled using `clk`. `ui[6:5]` selects one sample every
 a byte with the oldest bit in bit 7. When `ui[4:3]` is 0, `uo[7:0]` shows the
 latest byte. View 1 shows a frequency count, and views 2 and 3 show zero.
 `uio[0]` toggles whenever a new raw byte is ready, regardless of the selected
-view. The sampler uses an active-low synchronous reset. The frequency path
-also uses asynchronous reset assertion. The other bidirectional pins are
-configured as inputs.
+view. `uio[1]` indicates whether a complete frequency window is available.
+The sampler uses an active-low synchronous reset. The frequency path also uses
+asynchronous reset assertion. The other bidirectional pins are configured as
+inputs.
 
 For view 1, each ring is divided by 64 before its rising edges are counted
 over 256 `clk` cycles. `ui[1:0]` selects the ring; `ui[2]` is ignored for
 this view. With a stable source and no missed edges, the estimated ring
 frequency is `count * clk_frequency / 4`. Counts are quantized, and the
 system clock must be fast enough to sample both levels of the divided signal.
-This view has no separate valid indicator. After reset or enabling a ring,
-allow the ring and divider to start and discard any partial measurement. A
-selector change restarts the window after the selection is synchronized; the
-previous count remains visible until a full new window has completed. Allow
-the selector to settle before relying on the new count.
+The frequency-valid indicator `uio[1]` is low after reset and after a
+synchronized selector or ring-enable change, and high once a full window has
+completed. The previous count remains visible while the indicator is low. The
+indicator may remain high briefly before an input change is synchronized.
+Allow the selector to settle before relying on the new count. After enabling a
+ring, allow it and its divider to start, discard the window containing startup,
+and wait for a subsequent complete window. The indicator does not establish
+oscillator startup or physical timing.
 
 Randomness measurements and health tests are not yet implemented. The design
 has not yet been validated as a random number generator. The control source is

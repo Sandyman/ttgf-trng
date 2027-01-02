@@ -20,10 +20,10 @@ module tt_um_sandyman_trng (
   logic [7:0] view_data;
 
   // All output pins must be assigned. If not used, assign to 0.
-  assign uio_out[7:1] = '0;
-  assign uio_oe[7:1]  = '0;
+  assign uio_out[7:2] = '0;
+  assign uio_oe[7:2]  = '0;
 
-  assign uio_oe[0] = 1'b1;
+  assign uio_oe[1:0] = 2'b11;
 
   logic [2:0] source_sel;
   assign source_sel = ui_in[2:0];
@@ -61,13 +61,16 @@ module tt_um_sandyman_trng (
   end
 
   logic [7:0] frequency_count;
+  logic frequency_valid;
 
   counter fc(
     .clk(clk),
     .rst_n(rst_n),
+    .ring_en(enable),
     .ro(div),
     .sel(source_sel[1:0]),
-    .count(frequency_count)
+    .count(frequency_count),
+    .valid(frequency_valid)
   );
 
   logic [12:0] lfsr;
@@ -159,6 +162,7 @@ module tt_um_sandyman_trng (
   end
 
   assign uio_out[0] = sample_valid;
+  assign uio_out[1] = frequency_valid;
 
   logic [3:0] divider;
 

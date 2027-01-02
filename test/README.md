@@ -20,7 +20,8 @@ The RTL run checks the ring oscillators, selector, LFSR and sampler using
 internal signals. These checks do not run against the synthesized gate-level
 netlist. The tests in `test_sampler.py` check the byte and VALID output pins
 against both RTL and gate-level designs, including the control source and
-enabled rings. It also checks the frequency view with rings enabled and disabled.
+enabled rings. It also checks the frequency view with rings enabled and disabled
+and its valid output.
 
 To test the standalone divider, including reset and its divide-by-64 output:
 
@@ -40,8 +41,9 @@ make -B -f Makefile.counter
 python -m cocotb_tools.check_results counter_results.xml
 ```
 
-The counter test checks reset, startup, selector changes and fixed-window
-counts. It does not check physical timing.
+The counter test checks reset, startup, selector and ring-enable changes,
+fixed-window counts and the frequency-valid indicator. It does not check
+physical timing.
 
 To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
 

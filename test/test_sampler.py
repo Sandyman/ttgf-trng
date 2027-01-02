@@ -206,6 +206,38 @@ async def test_frequency_view_with_disabled_rings(dut):
 
 
 @cocotb.test()
+async def test_frequency_valid_output(dut):
+    dut.clk.value = 0
+    dut.rst_n.value = 0
+    dut.ena.value = 1
+    dut.ui_in.value = 1 << 3
+    dut.uio_in.value = 0
+
+    await Timer(200, unit="ns")
+    await clock_cycle(dut)
+    assert int(dut.uio_oe.value[1]) == 1, "Frequency-valid pin is not an output"
+    assert int(dut.uio_out.value[1]) == 0, "Reset did not clear frequency-valid"
+
+    dut.rst_n.value = 1
+    for _ in range(300):
+        await clock_cycle(dut)
+    assert int(dut.uio_out.value[1]) == 1, "First window was not marked valid"
+
+    dut.ui_in.value = (1 << 3) | 1
+    for _ in range(6):
+        await clock_cycle(dut)
+    assert int(dut.uio_out.value[1]) == 0, "Selector change did not clear valid"
+
+    for _ in range(270):
+        await clock_cycle(dut)
+    assert int(dut.uio_out.value[1]) == 1, "New window was not marked valid"
+
+    dut.rst_n.value = 0
+    await Timer(10, unit="ns")
+    assert int(dut.uio_out.value[1]) == 0, "Reset did not clear frequency-valid"
+
+
+@cocotb.test()
 async def test_frequency_view_with_enabled_ring(dut):
     dut.clk.value = 0
     dut.rst_n.value = 0
