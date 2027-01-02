@@ -45,7 +45,7 @@ The counter test checks reset, startup, selector and ring-enable changes,
 fixed-window counts and the frequency-valid indicator. It does not check
 physical timing.
 
-To test the standalone sampler, including changes to source and sample rate:
+To test the standalone sampler, including source, sample-rate and ring-enable changes:
 
 ```sh
 make -B -f Makefile.sampler

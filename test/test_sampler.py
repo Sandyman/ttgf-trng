@@ -14,7 +14,7 @@ async def release_sampler_reset(dut):
     await Timer(1, unit="ns")
     for _ in range(2):
         await clock_cycle(dut)
-    if int(dut.ui_in.value) & 0x67:
+    if int(dut.ui_in.value) & 0xE7:
         for _ in range(3):
             await clock_cycle(dut)
 
@@ -244,9 +244,8 @@ async def test_enabled_rings_advance(dut):
     for source in range(5):
         dut.ui_in.value = 0x80 | source
         await Timer(1, unit="ns")
-        if source:
-            for _ in range(3):
-                await clock_cycle(dut)
+        for _ in range(3):
+            await clock_cycle(dut)
         for _ in range(128):
             await clock_cycle(dut)
         assert int(dut.uio_out.value[0]) == (source + 1) % 2, (

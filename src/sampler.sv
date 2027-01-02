@@ -9,6 +9,7 @@
 module sampler(
     input  wire clk,
     input  wire rst_n,
+    input  wire ring_en,
     input  wire [3:0] rings,
     input  wire lfsr,
     input  wire [2:0] source_sel,
@@ -50,6 +51,17 @@ module sampler(
         end
     end
 
+    (* ASYNC_REG = "true" *) logic ring_en_stage1, ring_en_stage2;
+    always_ff @(posedge clk or negedge reset_stage2) begin
+        if (!reset_stage2) begin
+            ring_en_stage1 <= 1'b0;
+            ring_en_stage2 <= 1'b0;
+        end else begin
+            ring_en_stage1 <= ring_en;
+            ring_en_stage2 <= ring_en_stage1;
+        end
+    end
+
     logic xored_rings;
     assign xored_rings = ^rings;
 
@@ -81,12 +93,18 @@ module sampler(
 
     logic [1:0] prev_rate_stage2;
     logic [2:0] prev_sel_stage2;
+    logic prev_ring_en_stage2;
+
+    logic settings_changed;
+    assign settings_changed =   prev_rate_stage2 != rate_stage2 ||
+                                prev_ring_en_stage2 != ring_en_stage2 ||
+                                prev_sel_stage2 != sel_stage2;
 
     logic [15:0] sample_rate_counter;
     always_ff @(posedge clk) begin
         if (!reset_stage2) begin
             sample_rate_counter <= 16'b0;
-        end else if (prev_rate_stage2 != rate_stage2 || prev_sel_stage2 != sel_stage2) begin
+        end else if (settings_changed) begin
             sample_rate_counter <= 16'b0;
         end else begin
             sample_rate_counter <= sample_rate_counter + 1;
@@ -129,13 +147,14 @@ module sampler(
     always_ff @(posedge clk) begin
         if (!reset_stage2) begin
             prev_rate_stage2 <= 2'b0;
+            prev_ring_en_stage2 <= 1'b0;
             prev_sel_stage2 <= 3'b0;
             sampled_bits <= 8'b0;
             sample_counter <= 3'b0;
             sample_valid <= 1'b0;
             completed_sample <= 8'b0;
         end else begin
-            if (prev_rate_stage2 != rate_stage2 || prev_sel_stage2 != sel_stage2) begin
+            if (settings_changed) begin
                 sample_counter <= 3'b0;
             end else if (sample_enable) begin
                 sampled_bits <= {sampled_bits[6:0], sample_stage2};
@@ -147,6 +166,7 @@ module sampler(
             end
 
             prev_rate_stage2 <= rate_stage2;
+            prev_ring_en_stage2 <= ring_en_stage2;
             prev_sel_stage2 <= sel_stage2;
         end
     end

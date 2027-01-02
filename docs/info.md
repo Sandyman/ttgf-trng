@@ -17,12 +17,12 @@ The sampler state resets on a clock edge, with reset release synchronized over
 two clocks. The frequency path also uses asynchronous reset assertion. The
 other bidirectional pins are configured as inputs.
 
-When a source or sample-rate change is synchronized, the sampler discards any
-partial byte and restarts the sampling interval. The previous byte and `uio[0]`
-remain unchanged until eight fresh samples have been collected. Hold settings
-stable while they synchronize: short changes may be missed, and multi-bit
-changes are not necessarily observed atomically. Ring-enable changes do not
-currently restart the sampler.
+When a source, sample-rate or ring-enable change is synchronized, the sampler
+discards any partial byte and restarts the sampling interval. The previous byte
+and `uio[0]` remain unchanged until eight fresh samples have been collected.
+Hold settings stable while they synchronize: short changes may be missed, and
+multi-bit changes are not necessarily observed atomically. Restarting sampling
+does not guarantee that the rings have physically settled after being enabled.
 
 For view 1, each ring is divided by 64 before its rising edges are counted
 over 256 `clk` cycles. `ui[1:0]` selects the ring; `ui[2]` is ignored for
@@ -48,9 +48,9 @@ Apply reset across a rising clock edge, select a source and sample rate, and set
 `ui[7]` high to enable the rings. In view 0, watch `uio[0]` for changes and
 read the byte on `uo[7:0]`. Ignore `uio[0]` in the placeholder views; after
 switching to view 0, let the selection settle, note the current `uio[0]`
-level, and wait for its next toggle. After changing source or sample rate, also
-let the settings settle before noting `uio[0]`: it may toggle before the change
-is detected. After changing ring enable, reset before collecting a fresh byte.
+level, and wait for its next toggle. After changing source, sample rate or ring
+enable, also let the settings settle before noting `uio[0]`: it may toggle
+before the change is detected.
 
 For RTL simulation, run `make -B` in the `test` directory with cocotb and
 Icarus Verilog installed. The tests check the modelled oscillators, sampling

@@ -94,6 +94,7 @@ module tt_um_sandyman_trng (
   sampler smplr(
     .clk(clk),
     .rst_n(rst_n),
+    .ring_en(enable),
     .rings(out),
     .lfsr(lfsr[0]),
     .source_sel(source_sel),
