@@ -40,8 +40,8 @@ make -B -f Makefile.counter
 python -m cocotb_tools.check_results counter_results.xml
 ```
 
-The counter test checks reset, startup, selection and fixed-window counts. It
-does not check selector changes during a measurement or physical timing.
+The counter test checks reset, startup, selector changes and fixed-window
+counts. It does not check physical timing.
 
 To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
 

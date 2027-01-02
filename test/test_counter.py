@@ -22,7 +22,8 @@ async def start_counter(dut, selector, sources):
     assert int(dut.count.value) == 0
 
     dut.rst_n.value = 1
-    for _ in range(5):
+    # A nonzero selector is detected during startup, pausing it for one cycle.
+    for _ in range(6 if selector else 5):
         await clock_cycle(dut, sources)
 
 
@@ -66,3 +67,36 @@ async def test_each_selected_source(dut):
             await clock_cycle(dut, selected | other)
 
         assert int(dut.count.value) == 32, f"Wrong count for source {selector}"
+
+
+@cocotb.test()
+async def test_selector_change_restarts_window(dut):
+    for elapsed in (40, 253):
+        # Ring 1 stays high while ring 0 produces a known published count.
+        await start_counter(dut, selector=0, sources=0b10)
+        for cycle in range(256):
+            sources = 0b10 | int(2 <= cycle % 8 < 6)
+            await clock_cycle(dut, sources)
+        assert int(dut.count.value) == 32
+
+        # Include a switch whose detection coincides with the window boundary.
+        for cycle in range(elapsed):
+            sources = 0b10 | int(cycle % 8 < 4)
+            await clock_cycle(dut, sources)
+        dut.sel.value = 1
+        for _ in range(3):
+            await clock_cycle(dut, 0b10)
+            assert int(dut.count.value) == 32
+
+        # A high new source must not create an edge or publish a partial window.
+        for _ in range(255):
+            await clock_cycle(dut, 0b10)
+            assert int(dut.count.value) == 32
+        await clock_cycle(dut, 0b10)
+        assert int(dut.count.value) == 0
+
+        # Subsequent edges from the newly selected source are counted.
+        for cycle in range(256):
+            sources = 0b10 if 2 <= cycle % 8 < 6 else 0
+            await clock_cycle(dut, sources)
+        assert int(dut.count.value) == 32

@@ -21,9 +21,11 @@ over 256 `clk` cycles. `ui[1:0]` selects the ring; `ui[2]` is ignored for
 this view. With a stable source and no missed edges, the estimated ring
 frequency is `count * clk_frequency / 4`. Counts are quantized, and the
 system clock must be fast enough to sample both levels of the divided signal.
-This view has no separate valid indicator. After reset, enabling a ring, or
-changing the selector, allow the ring and divider to start and discard any
-partial measurement; selector changes do not currently restart the window.
+This view has no separate valid indicator. After reset or enabling a ring,
+allow the ring and divider to start and discard any partial measurement. A
+selector change restarts the window after the selection is synchronized; the
+previous count remains visible until a full new window has completed. Allow
+the selector to settle before relying on the new count.
 
 Randomness measurements and health tests are not yet implemented. The design
 has not yet been validated as a random number generator. The control source is
