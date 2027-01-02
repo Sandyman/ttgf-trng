@@ -143,10 +143,11 @@ async def test_placeholder_views(dut):
     assert int(dut.uo_out.value) == 0xFF
     assert int(dut.uio_out.value[0]) == 1
 
-    for view in range(1, 4):
+    for view in (2, 3):
         # Source 6 supplies zeroes while this placeholder hides the raw byte.
         dut.ui_in.value = (view << 3) | 6
-        await Timer(1, unit="ns")
+        # Allow the gate-level output mux to settle.
+        await Timer(10, unit="ns")
         assert int(dut.uo_out.value) == 0, f"View {view} did not show zero"
         assert int(dut.uio_out.value[0]) == 1, "View switch changed VALID"
 
@@ -159,7 +160,7 @@ async def test_placeholder_views(dut):
 
         # Switching back reveals the byte collected while the view was hidden.
         dut.ui_in.value = 6
-        await Timer(1, unit="ns")
+        await Timer(10, unit="ns")
         assert int(dut.uo_out.value) == 0, "Raw view did not show the new byte"
         assert int(dut.uio_out.value[0]) == 0, "View switch changed VALID"
 
@@ -171,6 +172,37 @@ async def test_placeholder_views(dut):
                 f"Raw byte changed unexpectedly after {cycle} clocks"
             )
         assert int(dut.uio_out.value[0]) == 1
+
+
+@cocotb.test()
+async def test_frequency_view_with_disabled_rings(dut):
+    dut.clk.value = 0
+    dut.rst_n.value = 0
+    dut.ena.value = 1
+    dut.ui_in.value = 0
+    dut.uio_in.value = 0
+
+    await Timer(200, unit="ns")
+    await clock_cycle(dut)
+    dut.rst_n.value = 1
+    await Timer(1, unit="ns")
+    for _ in range(128):
+        await clock_cycle(dut)
+    assert int(dut.uo_out.value) == 0xFF
+    assert int(dut.uio_out.value[0]) == 1
+
+    # With all rings disabled, the frequency view should report zero edges.
+    dut.ui_in.value = 1 << 3
+    await Timer(10, unit="ns")
+    assert int(dut.uo_out.value) == 0
+    for cycle in range(1, 257):
+        await clock_cycle(dut)
+        assert int(dut.uo_out.value) == 0, f"Unexpected count at clock {cycle}"
+        assert int(dut.uio_out.value[0]) == (1 + cycle // 128) % 2
+
+    dut.ui_in.value = 0
+    await Timer(10, unit="ns")
+    assert int(dut.uo_out.value) == 0xFF, "Raw view did not recover its byte"
 
 
 @cocotb.test()

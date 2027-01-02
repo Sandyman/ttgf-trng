@@ -20,7 +20,7 @@ The RTL run checks the ring oscillators, selector, LFSR and sampler using
 internal signals. These checks do not run against the synthesized gate-level
 netlist. The tests in `test_sampler.py` check the byte and VALID output pins
 against both RTL and gate-level designs, including the control source and
-enabled rings.
+enabled rings. It also checks the frequency view with the rings disabled.
 
 To test the standalone divider, including reset and its divide-by-16 output:
 
